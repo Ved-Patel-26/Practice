@@ -281,8 +281,3 @@ The application returned HTTP 200 OK and displayed the version 2 portfolio conte
 ## 14. Project Outcome
 
 Successfully built and tested multiple Docker image versions, inspected image layers, managed containers, configured port mappings, and implemented container security improvements using an unprivileged Nginx image and read-only bind mounts.
-
-## 15. Author
-
-DevOps Practical Project — Project 1  
-Repository: `docker-image-project`
