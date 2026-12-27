@@ -1,0 +1,9 @@
+---
+packages_to_install:
+  - httpd
+  - chrony
+
+services_to_enable:
+  - httpd
+  - chronyd
+

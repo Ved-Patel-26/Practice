@@ -1,0 +1,16 @@
+---
+- name: Create three users with different login shells
+  hosts: managed_nodes
+  become: true
+  tasks:
+    - name: Create users
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        shell: "{{ item.shell }}"
+        create_home: true
+        state: present
+      loop:
+        - { name: devuser1, shell: /bin/bash }
+        - { name: devuser2, shell: /bin/sh }
+        - { name: svcuser3, shell: /sbin/nologin }
+

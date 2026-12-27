@@ -1,0 +1,63 @@
+---
+- name: Configure Apache with custom port and document root
+  hosts: managed_nodes
+  become: true
+  vars:
+    apache_port: 8080
+    doc_root: /var/www/custom_site
+    page_title: Custom Ansible Site
+    page_heading: Running on Port 8080
+  tasks:
+    - name: Install httpd
+      ansible.builtin.dnf:
+        name: httpd
+        state: present
+
+    - name: Create custom document root
+      ansible.builtin.file:
+        path: "{{ doc_root }}"
+        state: directory
+        owner: apache
+        group: apache
+        mode: "0755"
+
+    - name: Deploy custom index.html
+      ansible.builtin.copy:
+        dest: "{{ doc_root }}/index.html"
+        owner: apache
+        group: apache
+        mode: "0644"
+        content: |
+          <!DOCTYPE html>
+          <html>
+            <head><title>{{ page_title }}</title></head>
+            <body><h1>{{ page_heading }}</h1></body>
+          </html>
+      notify: Restart httpd
+
+    - name: Configure Listen port in httpd.conf
+      ansible.builtin.lineinfile:
+        path: /etc/httpd/conf/httpd.conf
+        regexp: '^Listen '
+        line: "Listen {{ apache_port }}"
+      notify: Restart httpd
+
+    - name: Configure DocumentRoot in httpd.conf
+      ansible.builtin.replace:
+        path: /etc/httpd/conf/httpd.conf
+        regexp: '/var/www/html'
+        replace: "{{ doc_root }}"
+      notify: Restart httpd
+
+    - name: Ensure httpd is enabled and started
+      ansible.builtin.service:
+        name: httpd
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart httpd
+      ansible.builtin.service:
+        name: httpd
+        state: restarted
+

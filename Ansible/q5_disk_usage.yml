@@ -1,0 +1,17 @@
+---
+- name: Check disk utilization and save to control node
+  hosts: managed_nodes
+  become: false
+  tasks:
+    - name: Run df -h on managed nodes
+      ansible.builtin.command: df -h
+      register: df_output
+      changed_when: false
+
+    - name: Save disk usage report on control node
+      ansible.builtin.copy:
+        dest: "/home/ec2-user/outputs/disk_{{ inventory_hostname }}.txt"
+        content: "{{ df_output.stdout }}\n"
+        mode: "0644"
+      delegate_to: localhost
+

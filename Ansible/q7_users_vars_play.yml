@@ -1,0 +1,21 @@
+---
+- name: Create five users using external variables
+  hosts: managed_nodes
+  become: true
+  vars_files:
+    - vars/q7_users_vars.yml
+  tasks:
+    - name: Create primary groups
+      ansible.builtin.group:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ primary_groups }}"
+
+    - name: Create users with primary groups
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        group: "{{ item.group }}"
+        create_home: true
+        state: present
+      loop: "{{ users_list }}"
+

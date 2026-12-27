@@ -1,0 +1,20 @@
+---
+- name: Manage firewall rules with ansible.posix.firewalld
+  hosts: managed_nodes
+  become: true
+  tasks:
+    - name: Ensure firewalld is installed
+      ansible.builtin.dnf:
+        name: firewalld
+        state: present
+
+    - name: Allow HTTP and HTTPS in firewalld
+      ansible.posix.firewalld:
+        service: "{{ item }}"
+        permanent: true
+        immediate: true
+        state: enabled
+      loop:
+        - http
+        - https
+

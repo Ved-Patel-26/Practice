@@ -1,0 +1,25 @@
+---
+- name: Manage Linux users and groups using Ansible collections
+  hosts: managed_nodes
+  become: true
+  tasks:
+    - name: Create ops group
+      ansible.builtin.group:
+        name: ops
+        state: present
+
+    - name: Create opsuser
+      ansible.builtin.user:
+        name: opsuser
+        group: ops
+        shell: /bin/bash
+        create_home: true
+        state: present
+
+    - name: Set sysctl parameter using ansible.posix
+      ansible.posix.sysctl:
+        name: net.ipv4.ip_forward
+        value: "0"
+        sysctl_set: true
+        state: present
+

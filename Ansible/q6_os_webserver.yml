@@ -1,0 +1,20 @@
+---
+- name: Install web server based on OS family
+  hosts: managed_nodes
+  become: true
+  vars:
+    os_webservers:
+      RedHat: httpd
+      Debian: apache2
+  tasks:
+    - name: Install OS-specific web server
+      ansible.builtin.package:
+        name: "{{ os_webservers[ansible_os_family] | default('httpd') }}"
+        state: present
+
+    - name: Start and enable web server
+      ansible.builtin.service:
+        name: "{{ os_webservers[ansible_os_family] | default('httpd') }}"
+        state: started
+        enabled: true
+

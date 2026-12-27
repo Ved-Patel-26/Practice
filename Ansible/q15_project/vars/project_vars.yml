@@ -1,0 +1,12 @@
+---
+web_package: "{{ 'httpd' if ansible_os_family == 'RedHat' else 'apache2' }}"
+firewall_ports:
+  - 80/tcp
+  - 443/tcp
+project_users:
+  - name: appuser1
+    shell: /bin/bash
+  - name: appuser2
+    shell: /bin/bash
+  - name: appuser3
+    shell: /bin/sh

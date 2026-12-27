@@ -1,0 +1,14 @@
+---
+- name: Install common utility packages
+  hosts: managed_nodes
+  become: true
+  tasks:
+    - name: Install git, vim, wget, and tree (curl-minimal is already installed)
+      ansible.builtin.dnf:
+        name:
+          - git
+          - vim
+          - wget
+          - tree
+        state: present
+

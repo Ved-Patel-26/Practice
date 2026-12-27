@@ -1,0 +1,18 @@
+---
+primary_groups:
+  - engineering
+  - operations
+  - security
+
+users_list:
+  - name: alice
+    group: engineering
+  - name: bob
+    group: engineering
+  - name: charlie
+    group: operations
+  - name: diana
+    group: operations
+  - name: eve
+    group: security
+

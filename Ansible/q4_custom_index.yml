@@ -1,0 +1,32 @@
+---
+- name: Configure Apache with custom index.html
+  hosts: managed_nodes
+  become: true
+  tasks:
+    - name: Ensure httpd is installed and running
+      ansible.builtin.service:
+        name: httpd
+        state: started
+        enabled: true
+
+    - name: Deploy custom index.html
+      ansible.builtin.copy:
+        dest: /var/www/html/index.html
+        mode: "0644"
+        content: |
+          <!DOCTYPE html>
+          <html>
+            <head><title>Ansible Custom Page</title></head>
+            <body>
+              <h1>Hello from {{ inventory_hostname }}</h1>
+              <p>Managed by Ansible on Amazon Linux 2023.</p>
+            </body>
+          </html>
+      notify: Restart httpd
+
+  handlers:
+    - name: Restart httpd
+      ansible.builtin.service:
+        name: httpd
+        state: restarted
+

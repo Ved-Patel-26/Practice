@@ -1,0 +1,19 @@
+---
+- name: Manage AWS S3 bucket using amazon.aws collection
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    bucket_name: ved-ansible-practical-bucket-2026
+    aws_region: ap-south-1
+  environment:
+    AWS_ACCESS_KEY_ID: "{{ lookup('env', 'AWS_ACCESS_KEY_ID') }}"
+    AWS_SECRET_ACCESS_KEY: "{{ lookup('env', 'AWS_SECRET_ACCESS_KEY') }}"
+    AWS_DEFAULT_REGION: "{{ aws_region }}"
+    AWS_SHARED_CREDENTIALS_FILE: /home/ec2-user/.aws/credentials
+  tasks:
+    - name: Create S3 bucket
+      amazon.aws.s3_bucket:
+        name: "{{ bucket_name }}"
+        region: "{{ aws_region }}"
+        state: present

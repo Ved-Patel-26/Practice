@@ -1,0 +1,14 @@
+---
+- name: Capture and display command output with register
+  hosts: managed_nodes
+  become: false
+  tasks:
+    - name: Gather uptime output
+      ansible.builtin.command: uptime
+      register: uptime_result
+      changed_when: false
+
+    - name: Display registered output
+      ansible.builtin.debug:
+        var: uptime_result.stdout
+

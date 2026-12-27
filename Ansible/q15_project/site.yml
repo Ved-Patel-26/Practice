@@ -1,0 +1,57 @@
+---
+- name: Q15 Complete Automation Project
+  hosts: managed_nodes
+  become: true
+  vars_files:
+    - vars/project_vars.yml
+  tasks:
+    - name: Install web server package
+      ansible.builtin.package:
+        name: "{{ web_package }}"
+        state: present
+
+    - name: Create project users
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        shell: "{{ item.shell }}"
+        create_home: true
+        state: present
+      loop: "{{ project_users }}"
+
+    - name: Deploy index.html
+      ansible.builtin.copy:
+        src: files/index.html
+        dest: /var/www/html/index.html
+        mode: "0644"
+      notify: Restart web server
+
+    - name: Enable and start web server
+      ansible.builtin.service:
+        name: "{{ web_package }}"
+        state: started
+        enabled: true
+
+    - name: Configure firewalld if available
+      block:
+        - name: Ensure firewalld is installed
+          ansible.builtin.dnf:
+            name: firewalld
+            state: present
+
+        - name: Open HTTP and HTTPS ports
+          ansible.posix.firewalld:
+            port: "{{ item }}"
+            permanent: true
+            immediate: true
+            state: enabled
+          loop: "{{ firewall_ports }}"
+      rescue:
+        - name: Note firewalld fallback on minimal images
+          ansible.builtin.debug:
+            msg: "Skipping firewalld configuration; verify EC2 security group ports 80/443."
+
+  handlers:
+    - name: Restart web server
+      ansible.builtin.service:
+        name: "{{ web_package }}"
+        state: restarted
